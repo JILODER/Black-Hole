@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Agujero negro</title>
+<style>
+  :root{
+    --size: 540px;       /* tamaño del agujero central (ajustable) */
+    --ring-gap: 100px;    /* grosor del hueco entre núcleo y aro */
+    --ring-width: 10px;  /* grosor del aro luminoso */
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    height:100vh;
+    width:100vw;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(1000px 700px at 40% 40%, #0b0d06 0%, #00030a 45%, #000 100%);
+    overflow:hidden;
+    /*color:#fff;*/
+    font-family:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+
+  /* BRILLO SUAVE DETRÁS (solo ambiente) */
+  /*.ambient{
+    position:absolute;
+    width:1400px;
+    height:1400px;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    background: radial-gradient(circle, rgba(255,235,170,0.06) 0%, rgba(255,235,170,0.03) 10%, rgba(0,0,0,0) 40%);
+    filter: blur(100px);
+    z-index:0;
+  }
+  */
+
+  /* DISTORSIÓN (sutil) */
+  .distort{
+    position:absolute;
+    width:1200px;
+    height:800px;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    pointer-events:none;
+    z-index:6; /* delante del halo para que refracte visualmente */
+    mix-blend-mode:screen;
+    opacity:0.08;
+    background:
+      radial-gradient(ellipse at 45% 45%, rgba(0, 0, 0, 0.729) 0%, rgba(0,0,0,0) 28%),
+      radial-gradient(ellipse at 55% 55%, rgba(255,240,200,0.06) 0%, rgba(0,0,0,0) 30%);
+    filter: blur(1px) saturate(5);
+    animation: distort-move 8s linear infinite alternate;
+  }
+
+  @keyframes distort-move{
+    0% { transform: translate(-50%,-50%) scale(1) rotate(0deg); background-position:0% 0%, 0% 0%;}
+    50%{ transform: translate(-50%,-50%) scale(1.01) rotate(0.2deg); background-position:20% 10%, 10% 20%;}
+    100%{ transform: translate(-50%,-50%) scale(1) rotate(-0.2deg); background-position:40% 20%, 20% 40%;}
+  }
+
+  /* CONTENEDOR PRINCIPAL (centra stack) */
+  .stage{
+    position:relative;
+    width:calc(var(--size) + 640px); /* espacio para meteoritos */
+    height:calc(var(--size) + 640px);
+    display:block;
+    z-index:1;
+    pointer-events:none;
+  }
+
+  /* NÚCLEO: negro absoluto */
+  .blackhole{
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:var(--size);
+    height:var(--size);
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    background:#000; /* negro absoluto */
+    z-index:3;
+    box-shadow: 0 0 120px 60px rgba(0,0,0,1) inset;
+    /* sutil borde interno para separación con aro si se necesita */
+  }
+
+  /* ARO LUMINOSO EXTERIOR: hueco en el centro (transparent), aro delgado */
+  .ring{
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:calc(var(--size) + (var(--ring-gap) * 2) + (var(--ring-width)*2));
+    height:calc(var(--size) + (var(--ring-gap) * 2) + (var(--ring-width)*2));
+    transform:translate(-50%,-50%);
+    border-radius:48.5%;
+    z-index:3; /* delante del núcleo pero centro transparente */
+    /* Usamos un radial-gradient para crear el anillo hueco */
+    background:
+      radial-gradient(circle,
+        transparent 0%,
+        transparent calc(50% - var(--ring-width) - 1px),
+        rgba(255,255,255,0.95) calc(50% - var(--ring-width)),
+        rgba(255,235,160,0.95) calc(50% - var(--ring-width) + 4px),
+        rgba(178, 85, 4, 0.9) calc(50% - 1px),
+        rgba(255,120,20,0.6) calc(50% + var(--ring-width) - 4px),
+        rgba(255,80,10,0.35) calc(50% + var(--ring-width)),
+        transparent calc(50% + var(--ring-width) + 2px),
+        transparent 100%
+      );
+    filter: blur(1.2px) saturate(1.5) brightness(1.1);
+    box-shadow: 0 0 20px 2px rgba(255,200,80,0.12);
+    /* el aro gira muy lentamente para dar sutileza */
+    animation: ring-spin 18s linear infinite;
+    /* los bordes exteriores menos opacos */
+    opacity:1;
+  }
+
+  @keyframes ring-spin{
+    0% { transform: translate(-50%,-50%) rotate(0deg); }
+    100%{ transform: translate(-50%,-50%) rotate(360deg); }
+  }
+
+  /* HALO ANIMADO DELANTERO (flujo interno, no tapa el centro por transparencia) */
+  .halo{
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:calc(var(--size) * 2.4);
+    height:calc(var(--size) * 0.10);
+    transform: translate(-50%,-50%) rotateX(120deg) rotateY(20deg);
+    border-radius:30%;
+    z-index:4; /* delante del blackhole pero atrás de la distorsión si quieres */
+    background: linear-gradient(
+      to right,
+      rgba(236, 236, 236, 0.750) 0%,
+      rgba(202, 201, 200, 0.736) 10%,
+      rgba(116, 115, 115, 0.696) 40%,
+      rgb(69, 45, 28) 50%,
+      rgba(86, 61, 43, 0.92) 60%,
+      rgba(97, 49, 9, 0.67) 90%,
+      rgba(111, 104, 98, 0.718) 100%
+    );
+    background-size: 300% 100%;
+    filter: blur(8px) brightness(3);
+    opacity:1;
+    animation: halo-flow 9s linear infinite;
+    /* recorte para que los extremos sean menos opacos */
+    box-shadow: 0 0 40px 6px rgba(44, 25, 3, 0.575);
+  }
+  
+  .halo::after{
+    /*reflejo superior más difuso para curvatura*/
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    transform:rotateX(100deg);
+    background:inherit;
+    background-size:inherit;
+    filter: blur(20px) brightness(0.8);
+    opacity:0.8;
+    animation: halo-flow 20s linear infinite reverse;
+  }
+
+  @keyframes halo-flow{
+    from { background-position: 0% 0; }
+    to   { background-position: 300% 0; }
+  }
+
+  /* ORBITA / METEORITOS (muchos) */
+  .orbit{
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:1200px;
+    height:1200px;
+    transform:translate(-50%,-50%);
+    z-index:2;
+    pointer-events:none;
+    border-radius:50%;
+    animation: orbit-tilt 2s ease-in-out infinite alternate;
+  }
+  @keyframes orbit-tilt{
+    0% { transform: translate(-50%,-50%) rotateX(12deg) rotateY(0.15deg); }
+    100%{ transform: translate(-50%,-50%) rotateX(45deg) rotateY(0.6deg); }
+  }
+
+  /* meteor base */
+  .meteor{
+    position:absolute;
+    top:50%;
+    left:50%;
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background: radial-gradient(circle, #fff 0%, #ffd480 30%, rgba(255,160,40,0.0) 75%);
+    box-shadow: 0 0 10px rgba(255,200,80,0.9);
+    transform-origin: -600px 0px;
+    opacity:0.95;
+    filter: blur(0.2px);
+  }
+
+  /* create many meteor variations using nth-child */
+  /* we'll position them along the orbit by rotating their container (the meteor element itself) */
+  .orbit .meteor:nth-child(1)  { transform-origin:-680px 0; animation: spin 10s linear infinite; transform: rotate(10deg); }
+  .orbit .meteor:nth-child(2)  { transform-origin:-620px 0; animation: spin 14s linear infinite reverse; transform: rotate(40deg); width:5px;height:5px; opacity:0.8; }
+  .orbit .meteor:nth-child(3)  { transform-origin:-740px 0; animation: spin 18s linear infinite; transform: rotate(80deg); width:4px;height:4px; opacity:0.85; }
+  .orbit .meteor:nth-child(4)  { transform-origin:-560px 0; animation: spin 12s linear infinite reverse; transform: rotate(120deg); opacity:0.7; }
+  .orbit .meteor:nth-child(5)  { transform-origin:-800px 0; animation: spin 20s linear infinite; transform: rotate(180deg); width:7px;height:7px; opacity:1; }
+  .orbit .meteor:nth-child(6)  { transform-origin:-640px 0; animation: spin 16s linear infinite reverse; transform: rotate(210deg); width:4px;height:4px; opacity:0.8; }
+  .orbit .meteor:nth-child(7)  { transform-origin:-700px 0; animation: spin 11s linear infinite; transform: rotate(260deg); width:5px;height:5px; opacity:0.85; }
+  .orbit .meteor:nth-child(8)  { transform-origin:-760px 0; animation: spin 26s linear infinite reverse; transform: rotate(300deg); width:3px;height:3px; opacity:0.6; }
+  .orbit .meteor:nth-child(9)  { transform-origin:-540px 0; animation: spin 13s linear infinite; transform: rotate(330deg); width:6px;height:6px; opacity:0.9; }
+  .orbit .meteor:nth-child(10) { transform-origin:-900px 0; animation: spin 30s linear infinite reverse; transform: rotate(350deg); width:3px;height:3px; opacity:0.55; }
+  .orbit .meteor:nth-child(11) { transform-origin:-520px 0; animation: spin 9s linear infinite; transform: rotate(200deg); width:5px;height:5px; opacity:0.88; }
+  .orbit .meteor:nth-child(12) { transform-origin:-620px 0; animation: spin 15s linear infinite reverse; transform: rotate(150deg); width:4px;height:4px; opacity:0.72; }
+  .orbit .meteor:nth-child(13) { transform-origin:-680px 0; animation: spin 17s linear infinite; transform: rotate(95deg); width:4px;height:4px; opacity:0.82; }
+  .orbit .meteor:nth-child(14) { transform-origin:-850px 0; animation: spin 24s linear infinite reverse; transform: rotate(60deg); width:5px;height:5px; opacity:0.6; }
+  .orbit .meteor:nth-child(15) { transform-origin:-760px 0; animation: spin 19s linear infinite; transform: rotate(15deg); width:6px;height:6px; opacity:0.95; }
+  .orbit .meteor:nth-child(16) { transform-origin:-710px 0; animation: spin 21s linear infinite reverse; transform: rotate(250deg); width:4px;height:4px; opacity:0.7; }
+  .orbit .meteor:nth-child(17) { transform-origin:-640px 0; animation: spin 12s linear infinite; transform: rotate(140deg); width:3px;height:3px; opacity:0.6; }
+  .orbit .meteor:nth-child(18) { transform-origin:-580px 0; animation: spin 10s linear infinite reverse; transform: rotate(75deg); width:5px;height:5px; opacity:0.85; }
+  .orbit .meteor:nth-child(19) { transform-origin:-820px 0; animation: spin 28s linear infinite; transform: rotate(320deg); width:3px;height:3px; opacity:0.5; }
+  .orbit .meteor:nth-child(20) { transform-origin:-540px 0; animation: spin 14s linear infinite reverse; transform: rotate(210deg); width:5px;height:5px; opacity:0.9; }
+  .orbit .meteor:nth-child(21) { transform-origin:-670px 0; animation: spin 23s linear infinite; transform: rotate(290deg); width:4px;height:4px; opacity:0.75; }
+  .orbit .meteor:nth-child(22) { transform-origin:-930px 0; animation: spin 32s linear infinite reverse; transform: rotate(45deg); width:3px;height:3px; opacity:0.4; }
+  .orbit .meteor:nth-child(23) { transform-origin:-600px 0; animation: spin 11s linear infinite; transform: rotate(125deg); width:5px;height:5px; opacity:0.86; }
+  .orbit .meteor:nth-child(24) { transform-origin:-720px 0; animation: spin 18s linear infinite reverse; transform: rotate(305deg); width:4px;height:4px; opacity:0.78; }
+
+  @keyframes spin{
+    from{ transform: rotate(0deg); }
+    to{ transform: rotate(360deg); }
+  }
+
+  /* pequeños puntos de fondo (estrellas) */
+  .stars{
+    position:absolute;
+    inset:0;
+    z-index:0;
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(255,210,120,0.9) 0.4px, rgba(255,210,120,0.0) 1px),
+      radial-gradient(circle at 80% 10%, rgba(255,220,160,0.85) 0.6px, rgba(255,220,160,0) 1.5px),
+      radial-gradient(circle at 60% 80%, rgba(255,200,120,0.6) 0.5px, rgba(255,200,120,0) 1.2px),
+      radial-gradient(circle at 20% 70%, rgba(255,240,200,0.5) 0.7px, rgba(255,240,200,0) 2px);
+    background-size: 100% 100%;
+    opacity:0.9;
+    filter:blur(0.4px);
+    pointer-events:none;
+  }
+
+  /* adaptaciones responsivas */
+  @media (max-width:900px){
+    :root{ --size:360px; --ring-gap:28px; --ring-width:12px; }
+  }
+  @media (max-width:520px){
+    :root{ --size:260px; --ring-gap:20px; --ring-width:10px; }
+  }
+</style>
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="ambient"></div>
+
+  <div class="stage">
+    <div class="distort"></div>       <!-- efecto de refracción sutil -->
+    <div class="orbit">
+      <!-- muchos meteoritos (24) -->
+      <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+      <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+      <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+      <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+      <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+      <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+      <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+      <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    </div>
+
+    <div class="halo"></div>          <!-- halo delantero (flujo) -->
+    <div class="blackhole"></div>     <!-- núcleo negro absoluto -->
+    <div class="ring"></div>          <!-- aro luminoso EXACTO en el borde -->
+  </div>
+</body>
+</html>
